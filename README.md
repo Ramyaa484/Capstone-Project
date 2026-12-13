@@ -7,8 +7,79 @@ Synthetic end-to-end ML engineering capstone. See the assignment brief for full 
 From the repository root, activate the virtual environment and install requirements, then run:
 
 ```powershell
+$env:PYTHONPATH = "."
 python data/generate_data.py
-python scripts/partA_clean_and_audit.py
+python scripts/partA_run_all.py
 ```
 
 The generator is copied unchanged from the assignment. The Part A script creates the clean split, training-only IQR outlier flags, imputed copies and `reports/partA_data_audit.md`.
+
+
+## Data Dictionary
+
+The project uses synthetic food delivery data generated with a fixed random seed of 2026.
+
+### orders.csv
+
+The raw orders dataset contains 12,400 rows, including 400 duplicate records.
+
+| Column | Description |
+|---|---|
+| order_id | Unique order identifier |
+| customer_id | Customer identifier used to join customer data |
+| restaurant_id | Restaurant identifier used to join restaurant data |
+| order_ts | Order timestamp stored in two date formats |
+| city | City where the order was placed |
+| items | Number of items in the order |
+| order_value_inr | Total order value in Indian rupees |
+| distance_km | Delivery distance in kilometres |
+| prep_time_min | Food preparation time in minutes |
+| rider_load | Number of orders assigned to the delivery rider |
+| weather | Weather condition: clear, rain or heavy_rain, with missing values |
+| payment_mode | Payment method: card, cod, upi or wallet |
+| promo_used | Whether a promotion was used (0 or 1) |
+| delivery_time_min | Actual delivery time in minutes; regression target |
+| cancelled | Order cancellation status (0 or 1); classification target |
+| refund_issued | Whether a refund was issued; post-outcome variable excluded from predictive features |
+
+### Other datasets
+
+| File | Description |
+|---|---|
+| restaurants.csv | Restaurant details, including cuisine, rating, preparation time and price tier |
+| customers.csv | Customer ordering behaviour and spending characteristics |
+| interactions.csv | User-restaurant ratings used for recommendation modelling |
+| tickets.csv | Customer support ticket text and category labels |
+| help_center.json | Knowledge base containing 18 support documents |
+| golden_set.json | 16 evaluation questions with expected document identifiers |
+| anomaly_truth.csv | Ground-truth identifiers for 120 injected anomalous orders |
+| train.csv | Cleaned training dataset containing 9,568 rows before imputation |
+| test.csv | Cleaned testing dataset containing 2,392 rows before imputation |
+| train_imputed.csv | Training dataset after missing-value imputation |
+| test_imputed.csv | Testing dataset imputed using training-set statistics |
+
+The processed datasets also contain is_value_outlier, a flag identifying order values outside the training-set IQR fences.
+
+## Part A: Data Cleaning and Statistical Analysis
+
+- Removed 400 duplicate records and 40 invalid records.
+- Standardised city names, timestamps and order values.
+- Retained 11,960 valid orders.
+- Performed an 80/20 stratified train-test split using random seed 42.
+- Calculated outlier thresholds using training data only.
+- Flagged and retained 124 training and 30 testing outliers.
+- Imputed missing values using training-set statistics.
+- Verified Pandas and NumPy calculations.
+- Performed exploratory data analysis and data quality assessment.
+- Conducted statistical hypothesis testing.
+
+### Key Findings
+
+- Mean delivery time: 53.9166 minutes.
+- Distance has the strongest observed correlation with delivery time.
+- Delivery time distributions differ significantly between clear and rainy weather.
+- No statistically significant delivery time difference was detected across the five cities.
+- Payment mode and cancellation status have a statistically significant association.
+- The 95% confidence interval for mean delivery time is 53.6249 to 54.2083 minutes.
+
+Detailed results are available in [Part A Data Audit](reports/partA_data_audit.md).
