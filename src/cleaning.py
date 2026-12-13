@@ -21,7 +21,7 @@ def clean_orders(df):
             "rows": int(len(frame)),
             "missing_cells": missing_cell_count(frame),
         })
-
+    record("Raw dataset before cleaning", df)
     # Step 1: exact duplicate rows, retaining the first.
     df = df.drop_duplicates(keep="first").copy()
     record("After cleaning step 1: exact duplicates", df)

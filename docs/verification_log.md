@@ -71,7 +71,17 @@ Training and testing datasets have no overlapping order IDs.
 - Automated Part A report generation passed.
 - Cleaning and statistical analysis scripts executed successfully.
 
-### Pending Verification
+### Final Verification
 
-- Review complete Markdown report.
-- Verify README data dictionary.
+- README data dictionary reviewed.
+- Raw dataset row count verified: 12,400.
+- Raw missing cell count verified: 1,245.
+- Cleaning audit table includes raw dataset statistics.
+- Missing values across all imputed columns: 0.
+- Overlapping train and test order IDs: 0.
+- Pandas and NumPy verification passed.
+- Statistical hypothesis testing completed.
+- City normality verification completed.
+- Automatic generation of the complete Part A report
+  tested successfully using partA_run_all.py.
+- Final report reviewed for completeness.

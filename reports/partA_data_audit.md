@@ -4,6 +4,7 @@
 
 | Stage | Rows | Missing cells across distance_km, prep_time_min, rider_load, weather |
 |---|---:|---:|
+| Raw dataset before cleaning | 12400 | 1245 |
 | After cleaning step 1: exact duplicates | 12000 | 1200 |
 | After cleaning step 2: standardised strings | 12000 | 1440 |
 | After cleaning step 3: corrected data types | 12000 | 1440 |
