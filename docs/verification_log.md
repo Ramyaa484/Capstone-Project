@@ -85,3 +85,52 @@ Training and testing datasets have no overlapping order IDs.
 - Automatic generation of the complete Part A report
   tested successfully using partA_run_all.py.
 - Final report reviewed for completeness.
+
+## 14 December 2026 - Part B
+
+### Feature Engineering and Initial ETA Model
+
+- Installed XGBoost and verified the required library imports.
+- Implemented reusable feature engineering in src/features.py.
+- Verified training feature shape: (9568, 20).
+- Verified testing feature shape: (2392, 20).
+- Verified consistent training and testing feature columns.
+- Verified exclusion of target and post-outcome leakage columns.
+- Implemented numerical and categorical preprocessing pipelines.
+- Successfully trained the initial linear regression ETA model.
+
+### Initial ETA Validation Results
+
+Metric                                                          Result
+
+Model fitting rows                                                7654
+
+Validation rows                                                   1914
+
+Reserved test rows                                                2392
+
+Baseline validation RMSE                                        14.3093
+
+Linear regression validation RMSE                                 4.7870
+
+RMSE reduction                                                    66.55%
+
+Design matrix rank                                                    33
+
+Design matrix columns                                                 33
+
+### Issues Encountered and Resolved
+
+- Corrected invalid variable naming in the feature engineering module.
+- Corrected Python indentation errors.
+- Resolved the source module import error by setting PYTHONPATH.
+- Corrected the categorical transformer tuple structure.
+- Successfully reran the initial ETA model verification.
+
+### Pending Tasks
+
+- Regularized regression models.
+- Tree-based regression models.
+- Hyperparameter tuning and experiment logging.
+- Final ETA model selection and test evaluation.
+- Saved model artifact and ETA model report.
