@@ -402,5 +402,58 @@ def main():
 
     print("\nRandom Forest hyperparameter tuning PASSED")
 
+    # Random Forest feature importance
+    best_rf = rf_search.best_estimator_
+
+    feature_names = (
+        best_rf.named_steps["preprocessing"]
+        .get_feature_names_out()
+    )
+
+    rf_model = best_rf.named_steps["model"]
+
+    # Impurity-based feature importance
+    impurity_df = pd.DataFrame({
+        "feature": feature_names,
+        "importance": rf_model.feature_importances_
+    }).sort_values(
+        "importance",
+        ascending=False
+    )
+
+    print("\nTop 5 impurity-based features:")
+    print(impurity_df.head(5).to_string(index=False))
+
+    # Transform validation data
+    X_val_rf = best_rf[:-1].transform(val_data)
+
+    if hasattr(X_val_rf, "toarray"):
+        X_val_rf = X_val_rf.toarray()
+
+    # Permutation feature importance
+    permutation_result = permutation_importance(
+        rf_model,
+        X_val_rf,
+        y_val,
+        scoring="neg_root_mean_squared_error",
+        n_repeats=10,
+        random_state=RANDOM_STATE,
+        n_jobs=-1
+    )
+
+    permutation_df = pd.DataFrame({
+        "feature": feature_names,
+        "importance_mean": permutation_result.importances_mean,
+        "importance_std": permutation_result.importances_std
+    }).sort_values(
+        "importance_mean",
+        ascending=False
+    )
+
+    print("\nTop 5 permutation-based features:")
+    print(permutation_df.head(5).to_string(index=False))
+
+    print("\nRandom Forest feature importance PASSED")
+
 if __name__ == "__main__":
     main()
