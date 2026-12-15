@@ -9,6 +9,9 @@ from sklearn.preprocessing import(
 
 from src.features import build_features
 
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.utils.validation import check_is_fitted
+
 NUMERIC_FEATURES = [
     "items",
     "order_value_inr",
@@ -57,15 +60,30 @@ def make_preprocessor(linear=True):
         ("categorical", categorical_pipeline, CATEGORICAL_FEATURES)
     ])
 
+    
+class OrderFeatureTransformer(BaseEstimator, TransformerMixin):
+    """Learn restaurant frequencies from training data only."""
+
+    def fit(self, X, y=None):
+        self.freq_counts_ = (
+            X["restaurant_id"].value_counts().to_dict()
+        )
+        return self
+
+    def transform(self, X):
+        check_is_fitted(self, "freq_counts_")
+
+        return build_features(
+            X,
+            freq_counts=self.freq_counts_
+        )
+
+
 def make_pipeline(freq_counts, model, linear=True):
     """Combine feature engineering, preprocessing and model."""
 
     return Pipeline([
-        ("features", FunctionTransformer(
-            build_features,
-            kw_args={"freq_counts": freq_counts},
-            validate=False
-        )),
+        ("features", OrderFeatureTransformer()),
         ("preprocessing", make_preprocessor(linear)),
         ("model", model)
     ])
