@@ -20,6 +20,8 @@ from sklearn.model_selection import RandomizedSearchCV
 from sklearn.metrics import r2_score
 from sklearn.inspection import permutation_importance
 
+from xgboost import XGBRegressor
+
 RANDOM_STATE = 42
 
 
@@ -454,6 +456,86 @@ def main():
     print(permutation_df.head(5).to_string(index=False))
 
     print("\nRandom Forest feature importance PASSED")
+
+    # XGBoost regression with early stopping
+    print("\nTraining XGBoost with early stopping...")
+
+    xgb_pipeline = make_pipeline(
+        fit_data["restaurant_id"].value_counts().to_dict(),
+        XGBRegressor(
+            n_estimators=1000,
+            learning_rate=0.05,
+            max_depth=4,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            objective="reg:squarederror",
+            eval_metric="rmse",
+            early_stopping_rounds=30,
+            random_state=RANDOM_STATE,
+            n_jobs=-1
+        ),
+        linear=False
+    )
+
+    # Fit preprocessing using model fitting data only
+    xgb_preprocessing = xgb_pipeline[:-1]
+
+    X_xgb_fit = xgb_preprocessing.fit_transform(
+        fit_data, y_fit
+    )
+
+    X_xgb_val = xgb_preprocessing.transform(
+        val_data
+    )
+
+    # Train using the existing ETA validation split
+    xgb_model = xgb_pipeline.named_steps["model"]
+
+    xgb_model.fit(
+        X_xgb_fit,
+        y_fit,
+        eval_set=[(X_xgb_val, y_val)],
+        verbose=False
+    )
+
+    # Generate predictions
+    xgb_train_predictions = xgb_pipeline.predict(
+        fit_data
+    )
+
+    xgb_val_predictions = xgb_pipeline.predict(
+        val_data
+    )
+
+    # Calculate evaluation metrics
+    xgb_train_rmse = np.sqrt(
+        mean_squared_error(y_fit, xgb_train_predictions)
+    )
+
+    xgb_val_rmse = np.sqrt(
+        mean_squared_error(y_val, xgb_val_predictions)
+    )
+
+    xgb_val_r2 = r2_score(
+        y_val, xgb_val_predictions
+    )
+
+    print("XGBoost best iteration:",
+          xgb_model.best_iteration)
+
+    print("XGBoost best number of trees:",
+          xgb_model.best_iteration + 1)
+
+    print("XGBoost training RMSE:",
+          round(xgb_train_rmse, 4))
+
+    print("XGBoost validation RMSE:",
+          round(xgb_val_rmse, 4))
+
+    print("XGBoost validation R2:",
+          round(xgb_val_r2, 4))
+
+    print("\nXGBoost early stopping PASSED")
 
 if __name__ == "__main__":
     main()
