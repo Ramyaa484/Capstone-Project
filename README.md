@@ -83,3 +83,62 @@ The processed datasets also contain is_value_outlier, a flag identifying order v
 - The 95% confidence interval for mean delivery time is 53.6249 to 54.2083 minutes.
 
 Detailed results are available in [Part A Data Audit](reports/partA_data_audit.md).
+
+
+## Part B – Stage 1: Delivery Time Prediction (ETA)
+
+This stage develops and evaluates machine learning regression models for predicting food delivery duration.
+
+### Models Evaluated
+
+- Linear Regression
+- K-Nearest Neighbours
+- Ridge Regression
+- Lasso Regression
+- ElasticNet
+- Random Forest
+- XGBoost
+
+### Final Model Performance
+
+| Metric | Result |
+|---|---:|
+| Selected model | Lasso |
+| Alpha | 0.01 |
+| Baseline test RMSE | 14.7496 minutes |
+| Final test RMSE | 4.9162 minutes |
+| Test MAE | 3.5292 minutes |
+| Test R-squared | 0.8889 |
+| RMSE improvement | 66.6693% |
+| Experiment records | 77 |
+| Model artifact size | 0.0076 MB |
+
+The selected model exceeds the required 30% RMSE improvement over the baseline.
+
+### Run ETA Training and Diagnostics
+
+Execute the following commands from the repository root in PowerShell with the virtual environment activated:
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/partB_eta_model.py
+python scripts/partB_eta_diagnostics.py
+```
+
+### Deliverables
+
+| File | Purpose |
+|---|---|
+| `src/features.py` | Feature engineering |
+| `src/preprocessing.py` | Model preprocessing |
+| `scripts/partB_eta_model.py` | Model training, tuning and evaluation |
+| `scripts/partB_eta_diagnostics.py` | Residual and segment analysis |
+| `experiments/experiment_log.csv` | Experiment tracking |
+| `models/eta_pipeline.joblib` | Saved ETA prediction pipeline |
+| `reports/partB_eta_model.md` | Detailed evaluation report |
+| `docs/model_card_eta.md` | Model documentation |
+| `docs/verification_log.md` | Verification evidence |
+
+### Status
+
+Offline ETA model development and evaluation are complete. Production serving and monitoring will be implemented in Part E.

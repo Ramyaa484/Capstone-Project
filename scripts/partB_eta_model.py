@@ -1,5 +1,9 @@
+import hashlib
+import json
+from pathlib import Path
 import numpy as np
 import pandas as pd
+import joblib
 
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error
@@ -22,10 +26,59 @@ from sklearn.inspection import permutation_importance
 
 from xgboost import XGBRegressor
 
+from sklearn.metrics import mean_absolute_error
+
 RANDOM_STATE = 42
 
+EXPERIMENT_COLUMNS = [
+    "run_id",
+    "model",
+    "data_version",
+    "params_json",
+    "cv_rmse_mean",
+    "cv_rmse_std",
+    "val_rmse",
+    "test_rmse",
+    "test_mae",
+    "test_r2",
+    "notes"
+]
+
+def get_data_version():
+    """Calculate the SHA-256 hash of the training dataset."""
+    return hashlib.sha256(
+        Path("data/train.csv").read_bytes()
+    ).hexdigest()
+
+def record_experiment(
+        records,
+        run_id,
+        model,
+        params,
+        cv_rmse_mean=None,
+        cv_rmse_std=None,
+        val_rmse=None,
+        test_rmse=None,
+        test_mae=None,
+        test_r2=None,
+        notes=""
+):
+    records.append({
+        "run_id": run_id,
+        "model": model,
+        "data_version": get_data_version(),
+        "params_json": json.dumps(params, default=str),
+        "cv_rmse_mean": cv_rmse_mean,
+        "cv_rmse_std": cv_rmse_std,
+        "val_rmse": val_rmse,
+        "test_rmse": test_rmse,
+        "test_mae": test_mae,
+        "test_r2": test_r2,
+        "notes": notes
+    })
 
 def main():
+    experiment_records = []
     # Load the original Part A splits
     train = pd.read_csv("data/train.csv")
     test = pd.read_csv("data/test.csv")
@@ -99,6 +152,38 @@ def main():
     print("Linear regression validation RMSE:",
           round(linear_rmse, 4))
 
+    # Extract linear regression coefficients
+    linear_feature_names = (
+        pipeline.named_steps["preprocessing"]
+        .get_feature_names_out()
+    )
+
+    linear_coefficient = (
+        pipeline.named_steps["model"].coef_
+    )
+
+    coefficient_df = pd.DataFrame({
+        "feature": linear_feature_names,
+        "coefficient": linear_coefficient
+    })
+
+    coefficient_df["absolute_coefficient"] = (
+        coefficient_df["coefficient"].abs()
+    )
+
+    coefficient_df = coefficient_df.sort_values(
+        "absolute_coefficient",
+        ascending=False
+    )
+
+    print("\nTop 3 linear regression coefficients:")
+    print(
+        coefficient_df.head(3)
+        .round(4)
+        .to_string(index=False)
+    )
+
+    print("\nLinear regression coefficient extraction PASSED")
 
     # Check the design matrix rank
     X = pipeline[:-1].transform(fit_data)
@@ -213,11 +298,21 @@ def main():
                     ))
                 )
 
-                candidate_results.append({
-                    "params": params,
-                    "cv_train_rmse": np.mean(fold_train_scores),
-                    "cv_rmse": np.mean(fold_val_scores)
-                })
+            candidate_results.append({
+                "params": params,
+                "cv_train_rmse": np.mean(fold_train_scores),
+                "cv_rmse": np.mean(fold_val_scores),
+                "cv_rmse_std": np.std(fold_val_scores)
+            })
+
+            record_experiment(
+                experiment_records,
+                f"ETA_{len(experiment_records) + 1:03d}",
+                model_name,
+                params,
+                cv_rmse_mean=float(np.mean(fold_val_scores)),
+                cv_rmse_std=float(np.std(fold_val_scores))
+            )
 
         best = min(
             candidate_results,
@@ -243,6 +338,15 @@ def main():
         val_rmse = np.sqrt(
             mean_squared_error(y_val, val_predictions)
         )
+
+        # Update the best configuration with validation RMSE
+        for record in experiment_records:
+            if(
+                record["model"] == model_name
+                and json.loads(record["params_json"]) == best["params"]
+            ):
+                record["val_rmse"] = float(val_rmse)
+                break
 
         tuning_results.append({
             "model": model_name,
@@ -270,6 +374,8 @@ def main():
     print(results_df.to_string(index=False))
 
     print("\nRegression model tuning PASSED")
+    print("Experiments recorded:",
+          len(experiment_records))
 
     # Random Forest regression
     print("\nTraining Random Forest...")
@@ -349,6 +455,24 @@ def main():
 
     rf_search.fit(fit_data, y_fit)
 
+    # Record Random Forest experiments
+    for i, params in enumerate(rf_search.cv_results_["params"]):
+
+        record_experiment(
+            experiment_records,
+            f"ETA_{len(experiment_records) + 1:03d}",
+            "Random Forest",
+            params,
+            cv_rmse_mean=float(
+                -rf_search.cv_results_["mean_test_score"][i]
+            ),
+            cv_rmse_std=float(
+                rf_search.cv_results_["std_test_score"][i]
+            )
+        )
+    print("Total experiments recorded:",
+          len(experiment_records))
+
     best_rf_pipeline = rf_search.best_estimator_
 
     tuned_rf_train_predictions = best_rf_pipeline.predict(
@@ -370,6 +494,17 @@ def main():
             y_val, tuned_rf_val_predictions
         )
     )
+
+    # Update the best Random Forest configuration
+    # with holdout validation RMSE
+    for record in experiment_records:
+        if (
+            record["model"] == "Random Forest"
+            and json.loads(record["params_json"])
+            == rf_search.best_params_
+        ):
+            record["val_rmse"] = float(tuned_rf_val_rmse)
+            break
 
     tuned_rf_cv_rmse = -rf_search.best_score_
 
@@ -536,6 +671,155 @@ def main():
           round(xgb_val_r2, 4))
 
     print("\nXGBoost early stopping PASSED")
+
+    # Record XGBoost experiment
+    record_experiment(
+        experiment_records,
+        f"ETA_{len(experiment_records) + 1:03d}",
+        "XGBoost",
+        xgb_model.get_params(),
+        val_rmse=float(xgb_val_rmse),
+        notes=f"Best iteration: {xgb_model.best_iteration}"
+    )
+
+    print("Total experiments recorded:",
+          len(experiment_records))
+
+    # Export experiment records
+    experiment_path = Path("experiments/experiment_log.csv")
+
+    experiment_path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    # Final ETA model selection
+    final_model_name = "Lasso"
+
+    final_pipeline = make_pipeline(
+        train["restaurant_id"].value_counts().to_dict(),
+        Lasso(
+            alpha=0.01,
+            max_iter=20000
+        ),
+        linear=True
+    )
+
+    # Refit on the complete training dataset
+    final_pipeline.fit(train, train[target])
+
+    print("\nSelected final ETA model:", final_model_name)
+    print("Final model alpha:", 0.01)
+    print("Final training rows:", len(train))
+    print("Final ETA model training PASSED")
+
+    # Evaluate final model on reserved test data
+    y_test = test[target]
+
+    final_test_predictions = final_pipeline.predict(test)
+
+    final_test_rmse = np.sqrt(
+        mean_squared_error(y_test, final_test_predictions)
+    )
+
+    final_test_mae = mean_absolute_error(
+        y_test, final_test_predictions
+    )
+
+    final_test_r2 = r2_score(
+        y_test, final_test_predictions
+    )
+
+    print("\nFinal ETA test evaluation:")
+    print("Test rows:", len(test))
+    print("Test RMSE:", round(final_test_rmse, 4))
+    print("Test MAE:", round(final_test_mae, 4))
+    print("Test R2:", round(final_test_r2, 4))
+
+    print("\nFinal ETA test evaluation PASSED")
+
+    # Retrieve selected model validation results
+    final_validation = results_df.loc[
+        results_df["model"] == final_model_name
+    ].iloc[0]
+
+    # Retrieve selected Lasso cross-validation record
+    final_cv_record = min(
+        [
+            record for record in experiment_records
+            if record["model"] == final_model_name
+        ],
+        key=lambda record: record["cv_rmse_mean"]
+    )
+
+    # Record final ETA model performance
+    record_experiment(
+        experiment_records,
+        "FINAL",
+        final_model_name,
+        {
+            "alpha": 0.01,
+            "max-iter": 20000
+        },
+        cv_rmse_mean=float(
+            final_cv_record["cv_rmse_mean"]
+        ),
+        cv_rmse_std=float(
+            final_cv_record["cv_rmse_std"]
+        ),
+        val_rmse=float(
+            final_validation["validation_rmse"]
+        ),
+        test_rmse=float(final_test_rmse),
+        test_mae=float(final_test_mae),
+        test_r2=float(final_test_r2),
+        notes="Selected using validation RMSE and refitted on full training data"
+    )
+
+    print("FINAL experiment record added")
+
+    # Save the trained ETA pipeline
+    model_path = Path("models/eta_pipeline.joblib")
+
+    model_path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    joblib.dump(final_pipeline, model_path)
+
+    model_size_mb = (
+        model_path.stat().st_size / 1_000_000
+    )
+
+    print("\nETA pipeline saved:", model_path)
+    print("Model size (MB):", round(model_size_mb, 4))
+
+    assert model_size_mb < 25
+
+    # Verify saved pipeline predictions
+    loaded_pipeline = joblib.load(model_path)
+
+    loaded_predictions = loaded_pipeline.predict(
+        test.head(5)
+    )
+
+    np.testing.assert_allclose(
+        loaded_predictions,
+        final_test_predictions[:5]
+    )
+
+    print("ETA pipeline save and reload PASSED")
+
+    experiment_df = pd.DataFrame(experiment_records)
+
+    experiment_df.to_csv(
+        experiment_path,
+        index=False
+    )
+
+    print("\nExperiment log saved:", experiment_path)
+    print("Experiment log rows:", len(experiment_df))
 
 if __name__ == "__main__":
     main()

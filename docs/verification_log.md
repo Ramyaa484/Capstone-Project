@@ -134,3 +134,71 @@ Design matrix columns                                                 33
 - Hyperparameter tuning and experiment logging.
 - Final ETA model selection and test evaluation.
 - Saved model artifact and ETA model report.
+
+## Part B – Stage 1: Delivery Time Prediction (ETA)
+
+### Verification Results
+
+| Verification check | Observed result | Status |
+|---|---|---|
+| Original training split preserved | 9,568 orders | PASS |
+| Original test split preserved | 2,392 orders | PASS |
+| Model fitting subset | 7,654 orders | PASS |
+| Validation subset | 1,914 orders | PASS |
+| Linear regression coefficient extraction | Top three coefficients extracted | PASS |
+| Design matrix full rank | Rank 33, columns 33 | PASS |
+| KNN hyperparameter tuning | Best k = 13 | PASS |
+| Ridge hyperparameter tuning | Best alpha = 1.0 | PASS |
+| Lasso hyperparameter tuning | Best alpha = 0.01 | PASS |
+| ElasticNet hyperparameter tuning | Alpha = 0.001, L1 ratio = 0.8 | PASS |
+| Random Forest hyperparameter search | 20 configurations | PASS |
+| Random Forest feature importance | Impurity and permutation importance extracted | PASS |
+| XGBoost early stopping | Best iteration = 178 | PASS |
+| Final model selection | Lasso | PASS |
+| Baseline test RMSE | 14.7496 minutes | PASS |
+| Final test RMSE | 4.9162 minutes | PASS |
+| RMSE improvement of at least 30% | 66.6693% | PASS |
+| Final test MAE | 3.5292 minutes | RECORDED |
+| Final test R-squared | 0.8889 | RECORDED |
+| Minimum 12 experiment records | 77 records | PASS |
+| Exactly one FINAL record | 1 | PASS |
+| Training dataset hashes match | True | PASS |
+| Non-final test metrics empty | True | PASS |
+| Model artifact below 25 MB | 0.0076 MB | PASS |
+| Model save and reload | Successful | PASS |
+| City-level residual analysis | Five cities evaluated | PASS |
+| Distance-level residual analysis | Three bands and missing-distance group | PASS |
+| Lasso zero coefficients | Nine coefficients | PASS |
+| ETA evaluation report | Created | PASS |
+| ETA model card | Created | PASS |
+
+### Artifact Integrity
+
+Training dataset SHA-256:
+
+`6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411`
+
+ETA model SHA-256:
+
+`cff4e0ee173c18bbc02932e72714b481d321cc845cf770f6a9594e8cbfc8d937`
+
+### Verification Commands
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/partB_eta_model.py
+python scripts/partB_eta_diagnostics.py
+```
+
+### Outstanding Deployment Checks
+
+- Confirm preparation-time estimates and rider workload are available at prediction time.
+- Validate API integration and input guardrails.
+- Implement drift and performance monitoring.
+- Investigate reduced prediction reliability for missing-distance orders.
+
+### Stage Status
+
+Offline ETA training, evaluation and diagnostics: PASSED.
+
+Production serving verification: Pending Part E.
