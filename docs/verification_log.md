@@ -305,3 +305,105 @@ Tasks 9–16 passed during local execution.
 Part B Stage 2 coding and model artifact verification completed.
 
 Production serving, fairness, calibration and monitoring checks remain subject to further evaluation.
+
+## Part B - Stage 3: Neural Network Challenger
+
+Date: 2026-12-16
+
+Command executed:
+
+python scripts/partB_neural_challenger.py
+
+| Task | Verification | Status |
+|---|---|---|
+| 17 | Architecture and parameter count: 4417 | PASS |
+| 18 | Weighted BCE loss and Adam optimizer | PASS |
+| 19 | Mini-batch training and validation loop | PASS |
+| 20 | Scheduler, early stopping and checkpoint reload | PASS |
+| 21 | Final model comparison and recommendation | PASS |
+
+### Observed Results
+
+- Input features: 32
+- Fitting samples: 7654
+- Validation samples: 1914
+- Test samples: 2392
+- Positive class weight: 14.277445
+- Batch size: 256
+- Epochs completed: 14
+- Best epoch: 6
+- Best validation PR-AUC: 0.314960
+- Early stopping triggered: True
+- Checkpoint reload maximum logit difference: 0.0
+- Checkpoint size: 24309 bytes
+- Logistic Regression test PR-AUC: 0.333148
+- Neural Network test PR-AUC: 0.306973
+- Logistic Regression cost per 1000 orders: INR 5286.37
+- Neural Network cost per 1000 orders: INR 5512.12
+- Recommendation word count: 96
+
+### Deployment Decision
+
+Recommended model: Default Logistic Regression.
+
+Production threshold: 0.13.
+
+The neural network is retained as an experimental
+challenger.
+
+### Generated Artifacts
+
+- models/cancel_mlp.pt
+- reports/partB_neural_challenger.md
+
+Execution verification: PASSED.## Part B - Stage 3: Neural Network Challenger
+
+Date: 2026-12-16
+
+Command executed:
+
+python scripts/partB_neural_challenger.py
+
+| Task | Verification | Status |
+|---|---|---|
+| 17 | Architecture and parameter count: 4417 | PASS |
+| 18 | Weighted BCE loss and Adam optimizer | PASS |
+| 19 | Mini-batch training and validation loop | PASS |
+| 20 | Scheduler, early stopping and checkpoint reload | PASS |
+| 21 | Final model comparison and recommendation | PASS |
+
+### Observed Results
+
+- Input features: 32
+- Fitting samples: 7654
+- Validation samples: 1914
+- Test samples: 2392
+- Positive class weight: 14.277445
+- Batch size: 256
+- Epochs completed: 14
+- Best epoch: 6
+- Best validation PR-AUC: 0.314960
+- Early stopping triggered: True
+- Checkpoint reload maximum logit difference: 0.0
+- Checkpoint size: 24309 bytes
+- Logistic Regression test PR-AUC: 0.333148
+- Neural Network test PR-AUC: 0.306973
+- Logistic Regression cost per 1000 orders: INR 5286.37
+- Neural Network cost per 1000 orders: INR 5512.12
+- Recommendation word count: 96
+
+### Deployment Decision
+
+Recommended model: Default Logistic Regression.
+
+Production threshold: 0.13.
+
+The neural network is retained as an experimental
+challenger.
+
+### Generated Artifacts
+
+- models/cancel_mlp.pt
+- reports/partB_neural_challenger.md
+
+Execution verification: PASSED.

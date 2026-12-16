@@ -240,3 +240,29 @@ PYTHONPATH=. python scripts/partB_cancel_risk.py
 - Production readiness requires additional API, fairness, monitoring and drift checks.
 
 All Tasks 9–16 passed during local execution.
+
+### Stage 3 - Neural Network Challenger
+
+Run:
+
+python scripts/partB_neural_challenger.py
+
+The PyTorch neural network uses two hidden layers,
+Batch Normalization, ReLU activation, weighted binary
+cross-entropy loss and the Adam optimizer.
+
+Training uses mini-batches, learning rate scheduling
+and early stopping.
+
+The best checkpoint is saved to:
+
+- models/cancel_mlp.pt
+
+The training history and model comparison are saved to:
+
+- reports/partB_neural_challenger.md
+
+Default Logistic Regression is recommended for
+production deployment at threshold 0.13 because it
+achieved better predictive performance and lower
+operating cost on the held-out test set.
