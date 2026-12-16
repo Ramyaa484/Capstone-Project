@@ -1,0 +1,8 @@
+{
+    "model": "Default Logistic Regression",
+    "threshold": 0.13,
+    "false_negative_cost_inr": 120,
+    "false_positive_cost_inr": 15,
+    "selection_method": "5-fold training OOF minimum cost",
+    "random_state": 42
+}

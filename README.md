@@ -142,3 +142,101 @@ python scripts/partB_eta_diagnostics.py
 ### Status
 
 Offline ETA model development and evaluation are complete. Production serving and monitoring will be implemented in Part E.
+
+---
+
+## Part B – Stage 2: Cancellation Risk Prediction
+
+**Status:** Coding and local verification completed.
+
+This stage develops a binary classification model to predict order cancellation using leakage-safe features, class imbalance handling, cross-validation, business cost optimization and model explainability.
+
+### Implemented Tasks
+
+| Task | Description | Status |
+|---|---|---|
+| 9 | Class imbalance and dummy baseline | Completed |
+| 10 | Leakage audit | Completed |
+| 11 | Default and balanced logistic regression | Completed |
+| 12 | Resampling inside cross-validation | Completed |
+| 13 | Decision tree and pruning | Completed |
+| 14 | Business cost threshold tuning | Completed |
+| 15 | SHAP explainability | Completed |
+| 16 | Final cancellation pipeline serialization | Completed |
+
+### Final Model Results
+
+| Metric | Value |
+|---|---:|
+| Selected model | Default Logistic Regression |
+| Training rows | 9568 |
+| Test rows | 2392 |
+| Mean CV PR-AUC | 0.264956 |
+| Test PR-AUC | 0.333148 |
+| Test ROC-AUC | 0.804605 |
+| Selected threshold | 0.13 |
+| Precision at tuned threshold | 0.256329 |
+| Recall at tuned threshold | 0.515924 |
+| Model size | 3660 bytes |
+
+### Business Impact
+
+| Metric | Default Threshold | Tuned Threshold |
+|---|---:|---:|
+| Decision threshold | 0.50 | 0.13 |
+| Missed cancellations | 144 | 76 |
+| Detected cancellations | 13 | 81 |
+| Cost per 1000 orders (INR) | 7267.98 | 5286.37 |
+
+- Estimated cost savings per 1000 orders: INR 1981.61.
+- Estimated business cost reduction: 27.26%.
+- Threshold selection used training out-of-fold predictions only.
+- Test data was not used for model or threshold selection.
+
+### Explainability
+
+Weighted XGBoost was used as a separate SHAP explanation model.
+
+Global feature importance and local explanations were generated for the highest-risk, median-risk and lowest-risk orders.
+
+All three SHAP additivity checks passed.
+
+Default Logistic Regression remains the selected cancellation prediction model.
+
+### Reproduce Cancellation Risk Results
+
+Run from the repository root with the virtual environment activated.
+
+Windows PowerShell:
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/partB_cancel_risk.py
+```
+
+Linux/macOS:
+
+```bash
+PYTHONPATH=. python scripts/partB_cancel_risk.py
+```
+
+### Stage 2 Deliverables
+
+| File | Purpose |
+|---|---|
+| scripts/partB_cancel_risk.py | Cancellation risk training and evaluation |
+| models/cancel_pipeline.joblib | Saved cancellation prediction pipeline |
+| models/cancel_threshold.json | Optimized decision threshold configuration |
+| reports/partB_cancel_risk.md | Detailed cancellation risk analysis |
+| docs/model_card_cancel_risk.md | Model documentation and limitations |
+| docs/verification_log.md | Local execution verification records |
+
+### Security and Responsible AI
+
+- Outcome-dependent features are excluded from the final predictive feature set.
+- SMOTE is applied inside training folds only.
+- Serialized models must only be loaded from trusted sources.
+- Risk predictions should support operational review rather than automatic order cancellation.
+- Production readiness requires additional API, fairness, monitoring and drift checks.
+
+All Tasks 9–16 passed during local execution.

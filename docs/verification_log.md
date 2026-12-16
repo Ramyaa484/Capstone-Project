@@ -202,3 +202,106 @@ python scripts/partB_eta_diagnostics.py
 Offline ETA training, evaluation and diagnostics: PASSED.
 
 Production serving verification: Pending Part E.
+
+---
+
+## Part B – Stage 2: Cancellation Risk Prediction
+
+**Verification date:** 16-12-2026
+
+**Script:** scripts/partB_cancel_risk.py
+
+**Random seed:** 42
+
+### Task Verification Results
+
+| Task | Verification | Result |
+|---|---|---|
+| 9 | Class imbalance and dummy baseline | PASS |
+| 10 | Leakage audit and safe feature exclusion | PASS |
+| 11 | Logistic regression and manual metric verification | PASS |
+| 12 | Five-fold cross-validation and fold-level SMOTE | PASS |
+| 13 | Decision tree pruning and manual Gini verification | PASS |
+| 14 | Out-of-fold business cost threshold optimization | PASS |
+| 15 | SHAP global and local explanations | PASS |
+| 16 | Final pipeline serialization and reload | PASS |
+
+### Key Verified Results
+
+| Verification | Observed Result |
+|---|---|
+| Training rows | 9568 |
+| Test rows | 2392 |
+| Training cancellation rate | 0.065426 |
+| Dummy classifier accuracy | 0.934365 |
+| No-skill PR-AUC | 0.065635 |
+| Leaky model ROC-AUC | 0.997811 |
+| Selected model | Default Logistic Regression |
+| Mean CV PR-AUC | 0.264956 |
+| Test PR-AUC | 0.333148 |
+| Test ROC-AUC | 0.804605 |
+| Selected threshold | 0.13 |
+| Training OOF predictions | 9568 |
+| Threshold candidates evaluated | 91 |
+| Default cost per 1000 orders | INR 7267.98 |
+| Tuned cost per 1000 orders | INR 5286.37 |
+| Cost savings | 27.26% |
+| Pruned tree depth | 4 |
+| Pruned tree leaves | 15 |
+| SHAP matrix shape | (2392, 37) |
+| Model artifact size | 3660 bytes |
+
+### Additional Verification Checks
+
+| Check | Result |
+|---|---|
+| Manual precision calculation | PASS |
+| Manual recall calculation | PASS |
+| Manual F1 calculation | PASS |
+| Root Gini calculation | PASS |
+| OOF probability verification | PASS |
+| Saved threshold verification | PASS |
+| Highest-risk SHAP additivity | PASS |
+| Median-risk SHAP additivity | PASS |
+| Lowest-risk SHAP additivity | PASS |
+| Model reload verification | PASS |
+| Probability verification | PASS |
+| Model size verification | PASS |
+| Threshold verification | PASS |
+
+### Leakage Prevention
+
+- Model selection used training cross-validation results.
+- SMOTE was applied inside training folds only.
+- Threshold selection used training out-of-fold predictions only.
+- Test data was not used for model or threshold selection.
+- Outcome-dependent features were excluded from the final predictive feature set.
+- Weighted XGBoost was used for explainability only.
+
+### Artifact Verification
+
+| Artifact | Status |
+|---|---|
+| models/cancel_pipeline.joblib | Created and verified |
+| models/cancel_threshold.json | Created and verified |
+| reports/partB_cancel_risk.md | Created |
+| docs/model_card_cancel_risk.md | Created |
+
+**Model SHA-256:**
+
+    cd4b1ac03e1d548de6afecb1ec7ab6b75cf58d1b36202896082e4d27a424535f
+
+### Reproduction Commands
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/partB_cancel_risk.py
+```
+
+### Final Status
+
+Tasks 9–16 passed during local execution.
+
+Part B Stage 2 coding and model artifact verification completed.
+
+Production serving, fairness, calibration and monitoring checks remain subject to further evaluation.
