@@ -105,3 +105,80 @@ Columns represent predicted categories.
 Accuracy change: +12.00 percentage points.
 
 The few-shot deterministic classifier improved accuracy from 72% to 84%, an increase of 12 percentage points. The invalid-output rate decreased from 28% to 0%. Account classification showed the largest recall improvement. Payment failure remained the most challenging category, with seven tickets incorrectly classified as refund and three as account. The examples improved classification coverage, but lexical similarity also introduced incorrect predictions. These results describe a deterministic rule-based stub rather than actual language model inference.
+
+
+## Task 2 - Retrieval Index
+
+### Embedding model and corpus
+
+- Model: sentence-transformers/all-MiniLM-L6-v2
+- Execution device: CPU
+- Data source: data/help_center.json
+- Embedding dimension: 384
+- Normalized embeddings: Yes
+- Indexed format: `<doc_id>: <text>`
+- Document and query embedding model: Same model
+
+### Chunking verification
+
+| Measurement | Actual result |
+| --- | ---: |
+| Total documents | 18 |
+| Longest policy text | 130 characters |
+| Longest indexed string | 142 characters |
+| Recursive character splitter chunk size | 300 |
+| Chunk overlap | 0 |
+| Policy text chunks | 18 |
+| Indexed document chunks | 18 |
+
+All 18 documents remain single chunks with and without their policy identifiers. Each policy is short and self-contained. Further splitting would unnecessarily separate policy conditions from their corresponding outcomes and could reduce retrieval quality.
+
+### Embedding verification
+
+| Measurement | Actual result |
+| --- | --- |
+| Embedding matrix shape | (18, 384) |
+| Minimum vector norm | 1.0 |
+| Maximum vector norm | 1.0000001192092896 |
+| Unit norm tolerance | 1e-6 |
+| Dimension assertion | PASSED |
+| Unit norm assertion | PASSED |
+
+### Persistent ChromaDB collection
+
+- Collection name: help_center
+- Storage directory: chroma_store/
+- Distance metric: Cosine
+- Collection count: 18
+- Metadata field: category
+- Cosine similarity = 1 - cosine distance
+
+### Metadata-filtered query
+
+Query: How long does a refund take?
+
+Metadata filter: category = RF
+
+| Rank | Document ID | Category | Cosine distance | Cosine similarity |
+| ---: | --- | --- | ---: | ---: |
+| 1 | ZPOL-RF-02 | RF | 0.438340 | 0.561660 |
+| 2 | ZPOL-RF-01 | RF | 0.440400 | 0.559600 |
+| 3 | ZPOL-RF-03 | RF | 0.625994 | 0.374006 |
+
+Retrieved policy texts:
+
+1. ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.
+2. ZPOL-RF-01: Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.
+3. ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.
+
+All retrieved documents belong to the requested refund category. The metadata filter therefore successfully restricts retrieval to the intended policy category.
+
+### Reproducibility
+
+The persistent index can be rebuilt from the repository root using:
+
+`python scripts/partD_build_index.py`
+
+The generated ChromaDB database is excluded from Git. The index-building script recreates the collection without accumulating duplicate documents.
+
+All retrieval index verification assertions passed.

@@ -324,3 +324,20 @@ No language model inference is performed.
 - Overlapping evaluation and example texts: 0.
 
 Detailed results: [Part D Report](reports/partD_support_assistant.md)
+
+### Part D - Retrieval Index
+
+The support assistant uses the open-source sentence-transformers/all-MiniLM-L6-v2 model on CPU to generate normalized 384-dimensional embeddings.
+
+All 18 help-centre policies are indexed with their policy identifiers in a persistent ChromaDB collection using cosine distance and category metadata.
+
+Rebuild the retrieval index from the repository root:
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/partD_build_index.py
+```
+
+The embedding model is downloaded on first use and cached locally. No paid API or Hugging Face access token is required.
+
+The generated chroma_store/ database is excluded from version control and can be recreated using the index-building script.

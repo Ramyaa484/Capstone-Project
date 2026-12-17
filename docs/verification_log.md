@@ -456,3 +456,27 @@ Backend: deterministic rule-based stub.
 The deterministic stub was used due to limited
 available system memory. No language model inference
 was performed.
+
+
+## Part D - Task 2: Retrieval Index Verification
+
+Date: 2026-12-17
+
+- Python compilation: PASSED
+- Sentence embedding model download and loading: PASSED
+- Corpus document count: 18
+- Longest policy text: 130 characters
+- Longest indexed string: 142 characters
+- Recursive character splitter verification: PASSED
+- Embedding matrix shape: (18, 384)
+- Unit vector verification within 1e-6: PASSED
+- ChromaDB cosine collection count: 18
+- Metadata-filtered refund query: PASSED
+- Persistent database creation: PASSED
+- Generated database exclusion from Git status: PASSED
+
+Initial execution encountered an AttributeError because list_collection() was used instead of list_collections(). The method name was corrected and the script executed successfully.
+
+Hugging Face authentication and Windows symlink warnings did not prevent successful execution.
+
+Overall Task 2 numerical verification: PASSED.
