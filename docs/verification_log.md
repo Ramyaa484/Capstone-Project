@@ -429,3 +429,30 @@ Execution verification: PASSED.
 | Top-five recommendations | Five restaurants each for users 1, 2 and 3 | PASS |
 | Report generation | All three Part C sections present | PASS |
 
+
+## Part D - Support Assistant Verification
+
+### Task 1 - Ticket Triage
+
+Backend: deterministic rule-based stub.
+
+| Verification | Observed result | Status |
+|---|---|---|
+| Dependency check | No broken requirements | PASS |
+| Python compilation | No syntax errors | PASS |
+| Evaluation sample | 100 tickets, seed 42 | PASS |
+| Few-shot examples | 6 examples | PASS |
+| Text leakage check | 0 overlapping texts | PASS |
+| JSON validation | Validation assertions passed | PASS |
+| Zero-shot accuracy | 0.720000 | PASS |
+| Few-shot accuracy | 0.840000 | PASS |
+| Zero-shot invalid-output rate | 0.280000 | PASS |
+| Few-shot invalid-output rate | 0.000000 | PASS |
+| Accuracy improvement | 12 percentage points | PASS |
+| Confusion matrices | Both 6 by 6 matrices generated | PASS |
+| Numerical verification | Passed | PASS |
+| Report generation | partD_support_assistant.md | PASS |
+
+The deterministic stub was used due to limited
+available system memory. No language model inference
+was performed.

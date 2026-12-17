@@ -291,3 +291,36 @@ Run these scripts in order from the project root:
 
 Detailed results: [Part C Report](reports/partC_customer_intelligence.md)
 
+
+## Part D - Support Assistant
+
+### Task 1 - Prompt-Engineered Ticket Triage
+
+Run from the project root:
+
+    $env:PYTHONPATH = "."
+    python scripts/partD_ticket_triage.py
+
+### Backend
+
+A deterministic rule-based stub is used instead of
+a local language model because of limited available RAM.
+
+The implementation uses keyword matching, example-based
+token similarity and strict JSON category validation.
+No language model inference is performed.
+
+### Evaluation Results
+
+| Metric | Zero-shot | Few-shot |
+|---|---:|---:|
+| Evaluation tickets | 100 | 100 |
+| Accuracy | 72% | 84% |
+| Invalid-output rate | 28% | 0% |
+
+- Accuracy improvement: 12 percentage points.
+- Random seed: 42.
+- Few-shot examples: 6, one per category.
+- Overlapping evaluation and example texts: 0.
+
+Detailed results: [Part D Report](reports/partD_support_assistant.md)

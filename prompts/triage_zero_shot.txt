@@ -1,0 +1,23 @@
+Role: You are a customer support ticket classifier for a food delivery platform.
+
+Task: Classify the customer's complaint into exactly one category.
+
+Allowed labels:
+- refund
+- delivery_delay
+- wrong_item
+- food_quality
+- payment_failure
+- account
+
+Constraints:
+- Select exactly one allowed label.
+- Classify the primary issue.
+- Do not invent categories.
+- Do not include explanations or Markdown.
+
+Output format:
+Return only a JSON object with one key named category.
+
+Ticket:
+{text}
