@@ -266,3 +266,28 @@ Default Logistic Regression is recommended for
 production deployment at threshold 0.13 because it
 achieved better predictive performance and lower
 operating cost on the held-out test set.
+## Part C - Customer Intelligence
+
+Run these scripts in order from the project root:
+
+    $env:PYTHONPATH = "."
+    python scripts/partC_customer_intelligence.py
+    python scripts/partC_anomaly_detection.py
+    python scripts/partC_restaurant_recommendation.py
+
+### Key Results
+
+- Optimal customer cluster count: 3
+- Highest Dunn index: 0.334182
+- Customer segment sizes: 338, 842 and 620
+- PCA components required for 95% variance: 3
+- Z-score anomaly detection F1: 1.000000
+- IQR anomaly detection F1: 0.869565
+- Isolation Forest F1: 0.975000
+- Rating matrix sparsity: 91.78%
+- Global-mean RMSE: 1.175105
+- Item-based RMSE: 1.005450
+- RMSE reduction: approximately 14.44%
+
+Detailed results: [Part C Report](reports/partC_customer_intelligence.md)
+

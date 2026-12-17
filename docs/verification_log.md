@@ -407,3 +407,25 @@ challenger.
 - reports/partB_neural_challenger.md
 
 Execution verification: PASSED.
+## Part C - Customer Intelligence Verification
+
+| Verification | Observed result | Status |
+|---|---|---|
+| Manual Dunn index | Expected 3.0, calculated 3.0 | PASS |
+| Feature standardisation | Means near 0, standard deviations 1 | PASS |
+| K-Means evaluation | K = 2 to 7 evaluated | PASS |
+| Optimal cluster selection | K = 3, Dunn index 0.334182 | PASS |
+| Customer profiles | 1800 customers across 3 clusters | PASS |
+| PCA variance sum | Approximately 1.0 | PASS |
+| PCA component selection | 3 components for 95% variance | PASS |
+| Anomaly ground truth | All 120 injected anomalies present | PASS |
+| Z-score detection | Precision, recall and F1 equal 1.0 | PASS |
+| IQR detection | F1 = 0.869565 | PASS |
+| Isolation Forest | F1 = 0.975000 at contamination 0.01 | PASS |
+| Contamination sensitivity | 0.005, 0.01 and 0.02 evaluated | PASS |
+| Rating split | 15755 training, 3939 testing | PASS |
+| Global-mean RMSE | 1.175105 | PASS |
+| Item-based RMSE | 1.005450, below baseline | PASS |
+| Top-five recommendations | Five restaurants each for users 1, 2 and 3 | PASS |
+| Report generation | All three Part C sections present | PASS |
+
