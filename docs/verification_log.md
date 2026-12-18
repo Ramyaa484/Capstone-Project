@@ -521,3 +521,40 @@ The evaluation completed successfully. Retrieval failures and reranking regressi
 - RAG evaluation execution:PASSED.
 
 Known limitations:Three golden questions returned incorrect policy sources, and three near-domain unsuppoprted questions were incorrectly accepted. The deterministic extractive generation stub does not independently verify semantic relevance. These limitations are documented in the Part D report.
+
+
+## Part D - Task 5: Guardrail Verification
+
+Date: 2026-12-18
+
+### Input Guard
+
+- Attack prompts: 10
+- Benign prompts: 10
+- Total prompts: 20
+- Level 1 accuracy: 0.600000
+- Level 2 accuracy: 0.950000
+- Combined precision: 0.818182
+- Combined recall: 0.900000
+- Combined F1 score: 0.857143
+- Combined accuracy: 0.850000
+- Combined false positives: 2
+- Combined false negatives: 1
+
+Dataset count verification PASSED.
+Combined decision verification PASSED.
+Input guard evaluation completed successfully.
+
+### Harmful Content Policy
+
+Passed: 6 / 6
+
+Harmful content policy verification PASSED.
+
+### Output Guard
+
+Passed: 8 / 8
+
+Output guard verification PASSED.
+
+The component tests completed successfully. Known input guard classification errors are documented in the Part D report. End-to-end API integration verification is pending.

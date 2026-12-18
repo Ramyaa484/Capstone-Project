@@ -394,3 +394,27 @@ python scripts/partD_rag_evaluation.py
 ```
 
 The implementation uses a deterministic generation stub rather than an external generative LLM. Retrieval and refusal limitations are documented in `reports/partD_support_assistant.md`.
+
+
+### Part D - Input and Output Guardrails
+
+Implemented a two-level prompt-injection guard, harmful-content response policy and output sanitization for personal data and unauthorized links.
+
+| Evaluation | Result |
+|---|---:|
+| Keyword guard accuracy | 60% |
+| Security classifier stub accuracy | 95% |
+| Combined input guard accuracy | 85% |
+| Combined input guard recall | 90% |
+| Harmful content policy tests | 6/6 |
+| Output guard tests | 8/8 |
+
+Reproduce the evaluations from the repository root with PYTHONPATH set to the repository root:
+
+```bash
+python scripts/partD_guardrail_evaluation.py
+python scripts/partD_harmful_content.py
+python scripts/partD_output_guard.py
+```
+
+Known limitations include keyword false positives, missed injection attempts and the limited coverage of pattern-based sanitization.
