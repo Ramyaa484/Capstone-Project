@@ -341,3 +341,24 @@ python scripts/partD_build_index.py
 The embedding model is downloaded on first use and cached locally. No paid API or Hugging Face access token is required.
 
 The generated chroma_store/ database is excluded from version control and can be recreated using the index-building script.
+
+### Part D — Retrieval Strategy Evaluation
+
+Run from the repository root:
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/partD_retrieval_evaluation.py
+```
+
+The evaluation compares dense, BM25, hybrid reciprocal rank fusion and cross-encoder reranking on 16 golden questions.
+
+- Embedding model: `sentence-transformers/all-MiniLM-L6-v2`
+- Cross-encoder: `cross-encoder/ms-marco-MiniLM-L6-v2`
+- Reciprocal rank fusion constant: 60
+- Selected strategy: Hybrid with cross-encoder reranking
+- Hit Rate at 3: 87.50%
+- Mean Reciprocal Rank: 0.861979
+- Top 10 misses: 0
+
+Both retrieval models run locally without a paid API.

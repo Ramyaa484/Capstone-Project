@@ -480,3 +480,21 @@ Initial execution encountered an AttributeError because list_collection() was us
 Hugging Face authentication and Windows symlink warnings did not prevent successful execution.
 
 Overall Task 2 numerical verification: PASSED.
+
+## Part D — Task 3: Retrieval Strategies
+
+| Verification check | Observed result | Status |
+|---|---|---|
+| Python syntax compilation | No syntax errors | PASS |
+| Tokenizer | ZPOL-GC-04 becomes zpol, gc, 04 | PASS |
+| Reciprocal rank fusion | Shared document ranked first | PASS |
+| Embedding model loading | Successful | PASS |
+| Cross-encoder loading | Successful | PASS |
+| Golden-set evaluation | 16 of 16 questions | PASS |
+| Retrieval strategies | All four executed | PASS |
+| Metric formula assertions | Passed | PASS |
+| Best Hit Rate at 3 | 0.8750 | PASS |
+| Best MRR | 0.861979 | PASS |
+| Selected retriever | Hybrid with cross-encoder reranking | PASS |
+
+The evaluation completed successfully. Retrieval failures and reranking regressions are documented in the Part D report.
