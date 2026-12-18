@@ -498,3 +498,26 @@ Overall Task 2 numerical verification: PASSED.
 | Selected retriever | Hybrid with cross-encoder reranking | PASS |
 
 The evaluation completed successfully. Retrieval failures and reranking regressions are documented in the Part D report.
+
+
+## Part D - Task 4: RAG Implementation and Threshold Calibration
+
+- RAG prompt template creation:PASSED.
+- Golden dataset verification:PASSED(16 questions).
+- Out-of-scope dataset verification:PASSED(8 questions).
+- Near-domain and far-domain distribution:PASSED(4 each).
+- RAG Python syntax verification:PASSED.
+- In-scope answer and poilcy citation smoke test:PASSED.
+- Out-of-scope refusal smoke test:PASSED.
+- Threshold sweep verification:PASSED(0.25 to 0.50).
+- Selected threshold:0.30.
+- Combined correct-behaviour rate:87.50%.
+- Golden questions answered:16/16.
+- Correct policy source:13/16(81.25%).
+- Out-of-scope questions refused:5/8(62.50%).
+- Near-domain refusal:1/4.
+- Far-domain refusal:4/4.
+- Saved threshold configuration verification:PASSED.
+- RAG evaluation execution:PASSED.
+
+Known limitations:Three golden questions returned incorrect policy sources, and three near-domain unsuppoprted questions were incorrectly accepted. The deterministic extractive generation stub does not independently verify semantic relevance. These limitations are documented in the Part D report.

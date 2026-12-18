@@ -362,3 +362,35 @@ The evaluation compares dense, BM25, hybrid reciprocal rank fusion and cross-enc
 - Top 10 misses: 0
 
 Both retrieval models run locally without a paid API.
+
+### Part D - Task 4: RAG Implementation
+
+Implemented a grounded customer support assistant using hybrid retrieval with cross-encoder reranking, top-three policy context, deterministic extractive answer generation, policy citations, and a cosine-similarity refusal guardrail.
+
+**Evaluation results**
+
+| Metric | Result |
+|---|---:|
+| Selected similarity threshold | 0.30 |
+| Golden questions answered | 16/16 |
+| Correct policy source rate | 81.25% |
+| Out-of-scope refusal rate | 62.50% |
+| Combined correct-behaviour rate | 87.50% |
+| Far-domain refusal rate | 100% |
+| Near-domain refusal rate | 25% |
+
+**Implementation files**
+
+- `app/rag.py`
+- `prompts/rag_answer.txt`
+- `data/oos_questions.json`
+- `models/rag_threshold.json`
+- `scripts/partD_rag_evaluation.py`
+
+**Reproduce the evaluation**
+
+```bash
+python scripts/partD_rag_evaluation.py
+```
+
+The implementation uses a deterministic generation stub rather than an external generative LLM. Retrieval and refusal limitations are documented in `reports/partD_support_assistant.md`.

@@ -267,3 +267,91 @@ Although hybrid retrieval achieved the same Hit Rate at 3, reranking placed rele
 - Metric formula verification: PASSED.
 - Golden-set count verification: PASSED.
 - Retrieval numerical verification: PASSED.
+
+## Task 4: Grounded Answers and Similarity-Threshold Guardrail
+
+### RAG Implementation
+
+The RAG assistant retrieves the top three policy documents using cross-encoder reranking. The retrieved policy text and document IDs are inserted into the augmented prompt stored in `prompts/rag_answer.txt`.
+
+A deterministic extractive generation stub returns the highest-ranked policy text with its document ID. This implementation does not require a paid LLM API.
+
+Before answer generation, the assistant calculates the top dense cosine similarity using 1 minus the distance returned by the Chroma cosine collection.
+
+If the similarity is below the selected threshold, the assistant returns exactly:
+
+`I don't have information about that. Please contact support.`
+
+### Evaluation Dataset
+
+- Golden in-scope questions: 16
+- Out-of-scope questions: 8
+- Near-domain questions: 4
+- Far-domain questions: 4
+- Total evaluation questions: 24
+
+### Threshold Sweep Results
+
+| Threshold | Golden Answered | Golden Answered Share | OOS Refused | OOS Refusal Share | Combined Correct-Behaviour Rate |
+|---|---:|---:|---:|---:|---:|
+| 0.25 | 16 | 1.000000 | 3 | 0.375000 | 0.791667 |
+| 0.30 | 16 | 1.000000 | 5 | 0.625000 | 0.875000 |
+| 0.35 | 13 | 0.812500 | 6 | 0.750000 | 0.791667 |
+| 0.40 | 12 | 0.750000 | 7 | 0.875000 | 0.791667 |
+| 0.45 | 11 | 0.687500 | 7 | 0.875000 | 0.750000 |
+| 0.50 | 6 | 0.375000 | 8 | 1.000000 | 0.583333 |
+
+### Threshold Selection
+
+The selected similarity threshold is 0.30 because it achieves the highest combined correct-behaviour rate among the six evaluated thresholds.
+
+Combined correct-behaviour rate:
+
+(16 + 5) / 24 = 0.875 = 87.50%.
+
+The selection rule chooses the lower threshold if multiple thresholds achieve the same maximum combined rate.
+
+The selected threshold is saved in `models/rag_threshold.json`.
+
+### Threshold Trade-off
+
+A threshold that is too low allows unsupported questions to pass the guardrail, increasing the risk of irrelevant or misleading answers.
+
+A threshold that is too high rejects legitimate customer questions, reducing assistant usefulness and increasing unnecessary escalation to human support.
+
+At threshold 0.25, five unsupported questions were accepted. At threshold 0.50, all unsupported questions were refused, but ten legitimate questions were also refused.
+
+Threshold 0.30 provides the best observed balance on this evaluation dataset.
+
+### Failure Analysis
+
+At the selected threshold:
+
+- Golden questions answered: 16/16.
+- Golden questions citing the expected policy: 13/16 (81.25%).
+- Near-domain questions refused: 1/4 (25%).
+- Far-domain questions refused: 4/4 (100%).
+- Overall out-of-scope refusal rate: 5/8 (62.50%).
+
+| Question Topic | Expected Document | Returned Document |
+|---|---|---|
+| Missing paneer roll compensation | ZPOL-RF-01 | ZPOL-RP-09 |
+| Cancellation after preparation started | ZPOL-RF-03 | ZPOL-RF-02 |
+| Delivery partner not answering calls | ZPOL-DL-02 | ZPOL-PY-02 |
+
+The unsupported questions concerning advance delivery scheduling, ordering from multiple restaurants in one basket, and earning airline miles were incorrectly accepted.
+
+These failures demonstrate that semantic similarity alone cannot guarantee that a retrieved document contains the answer to a question.
+
+The deterministic generation stub also depends on the highest-ranked retrieved document and does not independently verify its relevance.
+
+The combined correct-behaviour rate measures answering and refusal behaviour rather than factual answer accuracy. The results are measured on the threshold calibration dataset and do not establish generalisation to unseen questions.
+
+### Verification
+
+- Golden dataset count verification: PASSED.
+- Out-of-scope dataset count verification: PASSED.
+- Six-threshold sweep verification: PASSED.
+- Exact refusal message verification: PASSED.
+- Saved threshold verification: PASSED.
+- RAG evaluation execution: PASSED.

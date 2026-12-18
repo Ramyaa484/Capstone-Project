@@ -1,0 +1,34 @@
+[
+    {
+        "question": "Can I schedule my food delivery three days in advance?",
+        "type": "near-domain"
+    },
+    {
+        "question": "Does the app provide nutritional calorie information for restaurant meals?",
+        "type": "near-domain"
+    },
+    {
+        "question": "Can I order food from two different restaurants in one basket?",
+        "type": "near-domain"
+    },
+    {
+        "question": "Can I earn airline miles when ordering food through the app?",
+        "type": "near-domain"
+    },
+    {
+        "question": "How many moons does Mars have?",
+        "type": "far-domain"
+    },
+    {
+        "question": "Who invented the telephone?",
+        "type": "far-domain"
+    },
+    {
+        "question": "How does photosynthesis work?",
+        "type": "far-domain"
+    },
+    {
+        "question": "What is the largest ocean on Earth?",
+        "type": "far-domain"
+    }
+]

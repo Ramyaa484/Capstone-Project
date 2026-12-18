@@ -1,0 +1,7 @@
+{
+  "threshold": 0.3,
+  "combined_correct_behaviour_rate": 0.875,
+  "golden_answered": 16,
+  "oos_refused": 5,
+  "selection_rule": "Highest combined rate; lower threshold on ties"
+}
