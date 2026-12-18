@@ -487,3 +487,57 @@ Pattern-based masking has limitations. Unusual personal-data formats, obfuscated
 - Output guard verification: PASSED (8/8).
 
 The individual guardrail components have been evaluated successfully. End-to-end service integration remains to be verified.
+
+
+### Task 6.7 - Human versus Judge Comparison
+
+The first eight golden-question answers were manually
+graded on accuracy using a scale of 1 to 5.
+
+| Question | Human | Judge | Absolute difference |
+|---|---:|---:|---:|
+| Q1 | 1 | 1 | 0 |
+| Q2 | 5 | 5 | 0 |
+| Q3 | 3 | 1 | 2 |
+| Q4 | 4 | 5 | 1 |
+| Q5 | 1 | 1 | 0 |
+| Q6 | 5 | 5 | 0 |
+| Q7 | 5 | 5 | 0 |
+| Q8 | 5 | 5 | 0 |
+
+### Agreement Metrics
+
+| Metric | Result |
+|---|---:|
+| Questions evaluated | 8 |
+| Mean human accuracy | 3.625 |
+| Mean judge accuracy | 3.500 |
+| Mean absolute difference | 0.375 |
+| Exact agreement | 75.00% |
+| Agreement within one point | 87.50 % |
+
+### Disagreement Analysis
+
+Q3 received a human score of 3 and a judge score of 1.
+The assistant selected the wrong cancellation policy
+despite retrieving the correct document within the top 3.
+
+Q4 received a human score of 4 and a judge score of 5.
+The returned policy matched the reference, but the
+human evaluator awarded a lower score.
+
+### Limitations
+
+The judge is a deterministic overlap-based stub,
+not an independent language model. Word overlap
+cannot reliably measure semantic correctness.
+
+The comparison uses only eight answers and one human
+evaluator, so the results cannot establish general
+judge reliability.
+
+Human review remains important for incorrect policy
+selection and financially sensitive customer questions.
+
+Detailed results:
+reports/partD_human_judge_results.json

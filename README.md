@@ -418,3 +418,19 @@ python scripts/partD_output_guard.py
 ```
 
 Known limitations include keyword false positives, missed injection attempts and the limited coverage of pattern-based sanitization.
+
+
+### Assistant Evaluation
+
+```bash
+python scripts/partD_judge_evaluation.py
+python scripts/partD_human_judge_comparison.py
+```
+
+- Golden questions evaluated: 16.
+- Judge overall mean score: 4.00/5.
+- Human evaluation sample: 8 answers.
+- Mean absolute difference: 0.375.
+- Exact agreement: 75%
+- Agreement within one point: 87.5%.
+- Judge implementation: deterministic overlap-based stub.

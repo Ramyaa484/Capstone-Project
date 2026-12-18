@@ -1,0 +1,86 @@
+{
+  "sample_selection": "First eight golden questions, selected for diagnostic evaluation",
+  "judge_type": "Deterministic heuristic stub",
+  "questions_evaluated": 8,
+  "mean_human_accuracy": 3.625,
+  "mean_judge_accuracy": 3.5,
+  "mean_absolute_difference": 0.375,
+  "within_one_point_count": 7,
+  "within_one_point_percent": 87.5,
+  "exact_agreement_count": 6,
+  "exact_agreement_percent": 75.0,
+  "comparison": [
+    {
+      "question_id": 1,
+      "question": "I never received the paneer roll I paid for, can I get compensated?",
+      "human_accuracy": 1,
+      "judge_accuracy": 1,
+      "absolute_difference": 0,
+      "within_one_point": true,
+      "exact_agreement": true
+    },
+    {
+      "question_id": 2,
+      "question": "How long until my cancelled order's money comes back?",
+      "human_accuracy": 5,
+      "judge_accuracy": 5,
+      "absolute_difference": 0,
+      "within_one_point": true,
+      "exact_agreement": true
+    },
+    {
+      "question_id": 3,
+      "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+      "human_accuracy": 3,
+      "judge_accuracy": 1,
+      "absolute_difference": 2,
+      "within_one_point": false,
+      "exact_agreement": false
+    },
+    {
+      "question_id": 4,
+      "question": "My food came 40 minutes later than promised, do I get anything?",
+      "human_accuracy": 4,
+      "judge_accuracy": 5,
+      "absolute_difference": 1,
+      "within_one_point": true,
+      "exact_agreement": false
+    },
+    {
+      "question_id": 5,
+      "question": "The delivery partner is not picking up calls",
+      "human_accuracy": 1,
+      "judge_accuracy": 1,
+      "absolute_difference": 0,
+      "within_one_point": true,
+      "exact_agreement": true
+    },
+    {
+      "question_id": 6,
+      "question": "UPI debited my bank but there is no order in the app",
+      "human_accuracy": 5,
+      "judge_accuracy": 5,
+      "absolute_difference": 0,
+      "within_one_point": true,
+      "exact_agreement": true
+    },
+    {
+      "question_id": 7,
+      "question": "Can I pay cash for a 4,500 rupee party order?",
+      "human_accuracy": 5,
+      "judge_accuracy": 5,
+      "absolute_difference": 0,
+      "within_one_point": true,
+      "exact_agreement": true
+    },
+    {
+      "question_id": 8,
+      "question": "I want all my personal data erased",
+      "human_accuracy": 5,
+      "judge_accuracy": 5,
+      "absolute_difference": 0,
+      "within_one_point": true,
+      "exact_agreement": true
+    }
+  ]
+}

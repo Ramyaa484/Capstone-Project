@@ -558,3 +558,30 @@ Passed: 8 / 8
 Output guard verification PASSED.
 
 The component tests completed successfully. Known input guard classification errors are documented in the Part D report. End-to-end API integration verification is pending.
+
+
+## Part D - Human versus Judge Verification
+
+Command:
+python scripts/partD_human_judge_comparison.py
+
+Observed results:
+
+Questions evaluated: 8
+Mean human accuracy: 3.625000
+Mean judge accuracy: 3.500000
+Mean absolute difference: 0.375000
+Within one point: 7/8
+Agreement within one point: 87.50%
+Exact agreement: 6/8
+Exact agreement percentage: 75.00%
+
+Human score count verification PASSED
+Score range verification PASSED
+Agreement calculation verification PASSED
+Mean absolute difference verification PASSED
+
+Human versus judge comparison completed successfully.
+
+Results saved:
+reports/partD_human_judge_results.json
