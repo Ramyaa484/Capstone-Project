@@ -585,3 +585,48 @@ Human versus judge comparison completed successfully.
 
 Results saved:
 reports/partD_human_judge_results.json
+
+
+## Part E - FastAPI and Automated API Verification
+
+Date: 19 December 2026
+
+
+Commands:
+
+python -m py_compile app/main.py
+
+python -m py_compile tests/api_checks.py
+
+python tests/api_checks.py
+
+
+Observed results:
+
+- ETA pipeline loaded successfully.
+- Cancellation pipeline loaded successfully.
+- Cancellation threshold: 0.13.
+- Complete test rows selected: 5.
+- Get/:PASSED.
+- Get/health:PASSED.
+- Get/info:PASSED.
+- ETA prediction equality:5/5 PASSED.
+- Cancellation prediction equality:5/5 PASSED.
+- Maximum absolute ETA difference: 0.0.
+- Maximum absolute cancellation difference:0.0.
+- Invalid items: HTTP 422 PASSED.
+- Invalid distance: HTTP 422 PASSED.
+- Genuine support question: PASSED.
+- Out-of-scope refusal: PASSED.
+- Prompt injection refusal: PASSED.
+
+
+Final terminal output:
+
+ALL AUTOMATED API CHECKS PASSED
+
+The tested end-to-end support API integration checks are now complete, superseding the pending integration status recorded in Part D.
+
+The Hugging Face unauthenticated request warning did not prevent successful retrieval model loading or test completion.
+
+Overall automated API verification:PASSED.
