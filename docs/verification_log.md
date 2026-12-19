@@ -668,3 +668,110 @@ and making the retrieval models available.
 Container support endpoint testing was not performed.
 
 Overall Docker packaging verification: PASSED.
+## Part E - Task 3 Release Gates Verification
+
+### Normal Release Gate Run
+
+Command: python mlops/pipeline_gates.py
+```text
+PART E TASK 3: MLOPS RELEASE GATES
+============================================================
+Training rows: 9568
+Test rows: 2392
+Cancellation threshold: 0.13
+
+GATE 1: DATA QUALITY
+------------------------------------------------------------
+[PASS] Binary cancellation target: {np.int64(0), np.int64(1)}
+[PASS] Minority share: 6.5426%; minimum: 5.00%
+[PASS] ETA: missing values after preprocessing = 0; all values must be finite
+[PASS] ETA: feature count = 32; expected = 32
+[PASS] ETA: constant features = []
+[PASS] Cancellation: missing values after preprocessing = 0; all values must be finite
+[PASS] Cancellation: feature count = 32; expected = 32
+[PASS] Cancellation: constant features = []
+DATA QUALITY GATE: PASSED
+
+GATE 2: MODEL QUALITY
+------------------------------------------------------------
+Baseline RMSE: 14.749624
+Model RMSE: 4.916152
+[PASS] RMSE improvement: 66.6693%; minimum: 30%
+[PASS] Cancellation probabilities are finite and between 0 and 1
+Test positive rate: 0.065635
+Minimum PR-AUC: 0.131271
+[PASS] Cancellation PR-AUC: 0.333148; minimum: 0.131271
+MODEL QUALITY GATE: PASSED
+
+GATE 3: OUTPUT QUALITY
+------------------------------------------------------------
+[PASS] Cancellation labels: [0, 1]
+[PASS] All ETA predictions are finite and positive; minimum ETA = 19.169747
+OUTPUT QUALITY GATE: PASSED
+
+RELEASE GATE SUMMARY
+============================================================
+Data quality: PASSED
+Model quality: PASSED
+Output quality: PASSED
+
+The minority-share threshold is configurable because naturally rare events may require a lower threshold supported by domain knowledge.
+
+OVERALL RELEASE STATUS: PASSED
+Exit code: 0
+```
+
+### Deliberate Failure Run
+
+Command: python mlops/pipeline_gates.py --simulate-failure
+```text
+PART E TASK 3: MLOPS RELEASE GATES
+============================================================
+Training rows: 9568
+Test rows: 2392
+Cancellation threshold: 0.13
+
+DELIBERATE FAILURE MODE ENABLED
+Training feature 'items' made constant.
+Original dataset remains unchanged.
+
+GATE 1: DATA QUALITY
+------------------------------------------------------------
+[PASS] Binary cancellation target: {np.int64(0), np.int64(1)}
+[PASS] Minority share: 6.5426%; minimum: 5.00%
+[PASS] ETA: missing values after preprocessing = 0; all values must be finite
+[PASS] ETA: feature count = 32; expected = 32
+[FAIL] ETA: constant features = ['numeric__items']
+[PASS] Cancellation: missing values after preprocessing = 0; all values must be finite
+[PASS] Cancellation: feature count = 32; expected = 32
+[FAIL] Cancellation: constant features = ['numeric__items']
+DATA QUALITY GATE: FAILED
+
+GATE 2: MODEL QUALITY
+------------------------------------------------------------
+Baseline RMSE: 14.749624
+Model RMSE: 4.916152
+[PASS] RMSE improvement: 66.6693%; minimum: 30%
+[PASS] Cancellation probabilities are finite and between 0 and 1
+Test positive rate: 0.065635
+Minimum PR-AUC: 0.131271
+[PASS] Cancellation PR-AUC: 0.333148; minimum: 0.131271
+MODEL QUALITY GATE: PASSED
+
+GATE 3: OUTPUT QUALITY
+------------------------------------------------------------
+[PASS] Cancellation labels: [0, 1]
+[PASS] All ETA predictions are finite and positive; minimum ETA = 19.169747
+OUTPUT QUALITY GATE: PASSED
+
+RELEASE GATE SUMMARY
+============================================================
+Data quality: FAILED
+Model quality: PASSED
+Output quality: PASSED
+
+The minority-share threshold is configurable because naturally rare events may require a lower threshold supported by domain knowledge.
+
+OVERALL RELEASE STATUS: FAILED
+Exit code: 1
+```

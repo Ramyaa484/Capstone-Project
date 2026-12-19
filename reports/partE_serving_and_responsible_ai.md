@@ -104,3 +104,79 @@ and retrieval models for full functionality.
 The support endpoint was not tested inside Docker.
 
 Docker packaging and startup verification: PASSED.
+
+
+## Task 3 - MLOps Release Gates
+
+### Implementation
+
+The release gates are implemented in `mlops/pipeline_gates.py`.
+
+Three independent gates are evaluated before approving a model release:
+
+- Data-quality gate
+- Model-quality gate
+- Output-quality gate
+
+The saved ETA and cancellation pipelines are evaluated without retraining or modifying the original datasets.
+
+### Data Quality Results
+
+| Check | Actual result | Status |
+|---|---|---|
+| Training rows | 9568 | Verified |
+| Binary cancellation target | 0 and 1 | PASS |
+| Minority-class share | 6.5426% | PASS |
+| ETA missing values after preprocessing | 0 | PASS |
+| Cancellation missing values after preprocessing | 0 | PASS |
+| ETA transformed feature count | 32 | PASS |
+| Cancellation transformed feature count | 32 | PASS |
+| ETA constant features | None | PASS |
+| Cancellation constant features | None | PASS |
+
+The minority-share threshold defaults to 5% and is configurable because naturally rare events may require a lower threshold justified by domain knowledge.
+
+### Model Quality Results
+
+| Metric | Result |
+|---|---:|
+| Test rows | 2392 |
+| Baseline ETA RMSE | 14.749624 |
+| Selected ETA model RMSE | 4.916152 |
+| RMSE improvement | 66.6693% |
+| Required RMSE improvement | 30% |
+| Test cancellation positive rate | 0.065635 |
+| Minimum required PR-AUC | 0.131271 |
+| Actual cancellation PR-AUC | 0.333148 |
+| Cancellation threshold | 0.13 |
+| Invalid cancellation probabilities | None |
+
+The ETA model exceeds the required RMSE improvement, and the cancellation model exceeds twice the test-set positive rate using average precision as the PR-AUC measure.
+
+### Output Quality Results
+
+| Check | Result | Status |
+|---|---|---|
+| Cancellation labels | 0 and 1 only | PASS |
+| Minimum predicted ETA | 19.169747 minutes | PASS |
+| All ETA predictions finite and positive | True | PASS |
+
+### Deliberate Failure Verification
+
+The failure simulation replaces the items feature with a constant value of 1 in an in-memory copy of the training dataset.
+
+Both pipelines detect numeric__items as a constant transformed feature.
+
+The original training dataset and saved model artifacts remain unchanged.
+
+| Release gate | Normal run | Deliberate failure |
+|---|---|---|
+| Data quality | PASSED | FAILED |
+| Model quality | PASSED | PASSED |
+| Output quality | PASSED | PASSED |
+| Overall release status | PASSED | FAILED |
+| Process exit code | 0 | 1 |
+
+### Conclusion
+
+The normal release passes all three gates. The deliberately defective training data is rejected with a non-zero process exit code, demonstrating that the release mechanism can prevent deployment when a data-quality requirement is violated.
