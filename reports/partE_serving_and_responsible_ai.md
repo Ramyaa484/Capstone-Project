@@ -66,3 +66,41 @@ The tested API predictions are consistent with the offline model pipelines. Requ
 These tests demonstrate functional correctness for the selected cases but do not establish production readiness or comprehensive safety coverage.
 
 Docker deployment, MLOps gates, monitoring, drift detection, and responsible AI documentation require further verification.
+
+
+## 6. Docker Packaging and Deployment
+
+Docker Desktop was installed using the WSL2 backend.
+
+- Docker Desktop version: 4.103.0
+- Docker Engine version: 29.10.2
+- Python base image: python:3.14-slim
+- Docker image: capstone-api:latest
+- Image disk usage: 3.3 GB
+- Application port: 8000
+
+### Verification Results
+
+| Check | Result |
+|---|---|
+| Docker image build | PASSED |
+| Container dependency check | PASSED |
+| Container startup | PASSED |
+| ETA pipeline loading | PASSED |
+| Cancellation pipeline loading | PASSED |
+| GET /health | PASSED |
+| GET /info | PASSED |
+
+Both saved mdoel pipelines loaded successfully.
+The health endpoint returned status ok.
+The information endpoint returned model names,
+versions, feature lists and cancellation threshold 0.13.
+
+The Docker image excludes the local Chroma store,
+virtual environment and runtime logs.
+
+The support endpoint requires a rebuilt Chroma index
+and retrieval models for full functionality.
+The support endpoint was not tested inside Docker.
+
+Docker packaging and startup verification: PASSED.

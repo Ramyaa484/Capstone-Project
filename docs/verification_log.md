@@ -630,3 +630,41 @@ The tested end-to-end support API integration checks are now complete, supersedi
 The Hugging Face unauthenticated request warning did not prevent successful retrieval model loading or test completion.
 
 Overall automated API verification:PASSED.
+
+
+## Part E - Docker Packaging Verification
+
+Date: 19 December 2026
+
+Commands:
+
+```powershell
+docker build -t capstone-api:latest .
+docker images capstone-api
+docker run --rm capstone-api:latest python -m pip check
+docker run -d --name capstone-container -p 127.0.0.1:8000:8000 capstone-api:latest
+docker ps
+docker logs capstone-container
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/health"
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/info" | ConvertTo-Json -Depth 10
+```
+
+Observed results:
+
+- Docker image build completed successfully.
+- Image disk usage: 3.3 GB.
+- No broken requirements found.
+- ETA pipeline loaded successfully.
+- Cancellation pipeline loaded successfully.
+- Cancellation threshold: 0.13.
+- Application startup complete.
+- Uvicorn running on port 8000.
+- Get /health returned status ok.
+- Get /info returned both model configurations.
+
+The Chroma store is excluded from the Docker build.
+Full support retrieval requires rebuilding the index
+and making the retrieval models available.
+Container support endpoint testing was not performed.
+
+Overall Docker packaging verification: PASSED.
